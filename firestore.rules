@@ -1,0 +1,50 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function verifiedGmail() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('^[^@]+@gmail[.]com$');
+    }
+
+    function isPanitia() {
+      return signedIn() && request.auth.token.panitia == true;
+    }
+
+    match /users/{userId} {
+      allow create: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.keys().hasOnly(['nama', 'email', 'createdAt']);
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list, update, delete: if false;
+    }
+
+    match /tickets/{ticketId} {
+      allow create: if verifiedGmail()
+        && request.resource.data.keys().hasOnly([
+          'ticketId', 'uid', 'nama', 'email', 'used', 'demo', 'purchasedAt'
+        ])
+        && ticketId.matches('LMC-[A-Z0-9]{8,12}')
+        && request.resource.data.ticketId == ticketId
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.used == false
+        && request.resource.data.demo == true;
+
+      allow get, list: if (verifiedGmail() && resource.data.uid == request.auth.uid)
+        || isPanitia();
+
+      allow update: if isPanitia()
+        && resource.data.used == false
+        && request.resource.data.used == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'scannedAt']);
+
+      allow delete: if false;
+    }
+  }
+}

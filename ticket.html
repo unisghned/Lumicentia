@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07101f">
+  <title>Ticket — Lumicentia</title>
+  <link rel="stylesheet" href="css/lumicentia.css">
+</head>
+<body class="page-ticket">
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <a class="brand" href="index.html" aria-label="Lumicentia, ke Home"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a>
+    <button class="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="primary-menu">☰</button>
+    <div class="nav-menu" id="primary-menu">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li><li><a href="latar-belakang.html">Latar Belakang</a></li><li><a href="panitia.html">Panitia</a></li><li><a href="ticket.html" aria-current="page">Ticket</a></li><li><a href="kontak.html">Kontak</a></li>
+      </ul>
+      <div class="nav-actions" id="nav-auth-container"><a class="button button-small nav-cta" href="login.html">Masuk / Daftar</a></div>
+    </div>
+  </nav>
+  <main class="page-main page-wrap">
+    <header class="page-intro ticket-intro reveal">
+      <span class="eyebrow">Akses menuju cerita</span>
+      <h1 class="page-title gradient-text">Satu tiket, satu dunia penuh cahaya.</h1>
+      <p class="lede">Lihat preview tiket Lumicentia. Untuk melanjutkan pemesanan dan melihat QR, masuk dengan akun Gmail yang sudah terverifikasi.</p>
+      <img class="ticket-intro-jelly" src="Internal%20Assets/illustration/illus%20-%20assets/Untitled192_20260907133637.png" alt="" aria-hidden="true">
+    </header>
+
+    <section class="ticket-layout" aria-label="Preview dan pemesanan tiket">
+      <article class="ticket-preview glass-card reveal">
+        <img class="ticket-mascot" src="Internal%20Assets/mascots/Untitled194_20261018213253.png" alt="" aria-hidden="true" loading="lazy">
+        <div class="ticket-label"><span>LUMICENTIA · ADMIT ONE</span><span>✳</span></div>
+        <h2 class="gradient-text">The Light Pass</h2>
+        <p>Akses ke booth expo, games, gallery walk, photobooth, dan rangkaian Main Stage.</p>
+        <div class="ticket-price-preview">
+          <span>Harga preview</span>
+          <strong>Belum diumumkan</strong>
+          <small>Harga resmi akan dibagikan oleh panitia.</small>
+        </div>
+        <div class="ticket-separator"></div>
+        <div class="ticket-meta">
+          <div><span>Waktu</span><strong>Segera diumumkan</strong></div>
+          <div><span>Lokasi</span><strong>Area Gazebo & Lapangan Lari</strong></div>
+          <div><span>Untuk</span><strong>Siswa, alumni & remaja</strong></div>
+        </div>
+      </article>
+
+      <div>
+        <section class="ticket-side glass-card reveal" id="ticket-preview">
+          <span class="eyebrow">Sebelum memesan</span>
+          <h3>Masuk ke akunmu.</h3>
+          <p>Registrasi memerlukan nama, Gmail aktif, dan verifikasi email. Tiket akan ditautkan ke akun terverifikasi.</p>
+          <a class="button" href="login.html">Login untuk melanjutkan <span aria-hidden="true">→</span></a>
+          <p class="status-message">Belum punya akun? <a class="text-link" href="register.html">Daftar di sini</a></p>
+        </section>
+        <section class="ticket-side glass-card hidden" id="ticket-buy-section">
+          <span class="eyebrow">Akun terverifikasi</span>
+          <h3>Hai, <span id="buyer-info">pengunjung</span></h3>
+          <p>Informasi harga dan pembayaran resmi belum tersedia. Tombol di bawah hanya menerbitkan tiket demo untuk pratinjau QR; ini bukan transaksi atau bukti pembayaran.</p>
+          <button class="button" id="btn-pay-ticket" type="button">Terbitkan tiket demo</button>
+          <p class="status-message" id="ticket-status" role="status" aria-live="polite"></p>
+          <p class="form-hint">Tiket demo tersimpan ke akun Firebase yang sudah dikonfigurasi.</p>
+        </section>
+        <section class="ticket-result glass-card hidden" id="ticket-result" aria-live="polite">
+          <h3>Tiket demo berhasil dibuat</h3>
+          <p>QR ini dapat dipindai untuk uji coba. Panitia perlu mengaktifkan backend dan aturan akses sebelum digunakan pada acara resmi.</p>
+          <div id="qrcode" class="qr-box" aria-label="Kode QR tiket"></div>
+          <p id="ticket-code-text" class="ticket-code"></p>
+          <p id="ticket-email-status" class="status-message"></p>
+          <a class="text-link" href="profile.html">Lihat tiket di profil →</a>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="page-wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="index.html"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a><p>Simpan tiketmu sebagai kenangan dari perjalanan cahaya.</p></div><div><h3>Jelajahi</h3><ul><li><a href="index.html">Home</a></li><li><a href="latar-belakang.html">Latar Belakang</a></li><li><a href="panitia.html">Panitia</a></li></ul></div><div><h3>Perlu bantuan?</h3><ul><li><a href="kontak.html">Hubungi panitia</a></li><li><a href="profile.html">Tiket saya</a></li></ul></div></div><div class="footer-bottom"><span>© <span data-current-year>2026</span> Lumicentia · Event Kokurikuler Kelas 12</span><span>Ticket preview · Demo</span></div></div></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="js/global.js"></script>
+  <script type="module" src="js/ticket.js"></script>
+</body>
+</html>

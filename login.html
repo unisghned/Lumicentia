@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07101f">
+  <title>Login — Lumicentia</title>
+  <link rel="stylesheet" href="css/lumicentia.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Navigasi akun">
+    <a class="brand" href="index.html"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a>
+    <a class="text-link" href="index.html">← Kembali ke Home</a>
+  </nav>
+  <main class="auth-shell">
+    <section class="form-card glass-card">
+      <header class="form-heading">
+        <img class="form-mascot" src="Internal%20Assets/mascots/Untitled193_20260928130158.png" alt="" aria-hidden="true">
+        <span class="eyebrow">Selamat datang kembali</span>
+        <h1 class="gradient-text">Masuk ke Lumicentia</h1>
+        <p>Gunakan Gmail yang sudah diverifikasi untuk mengakses tiketmu.</p>
+      </header>
+      <form class="form-grid" id="login-form">
+        <div class="field"><label for="login-email">Email Gmail</label><input id="login-email" name="email" type="email" autocomplete="email" placeholder="contoh@gmail.com" required></div>
+        <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password akunmu" required></div>
+        <div class="form-options"><span>Akun belum diverifikasi? Cek inbox atau spam.</span><button class="text-link" id="forgot-password" type="button">Lupa password?</button></div>
+        <button class="button" type="submit">Masuk <span aria-hidden="true">→</span></button>
+        <p class="status-message" id="auth-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="form-bottom">Belum punya akun? <a class="text-link" href="register.html">Daftar di sini</a></p>
+    </section>
+  </main>
+  <script type="module" src="js/global.js"></script>
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>

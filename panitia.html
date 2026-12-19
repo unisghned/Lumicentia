@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07101f">
+  <title>Panitia — Lumicentia</title>
+  <link rel="stylesheet" href="css/lumicentia.css">
+</head>
+<body class="page-committee">
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <a class="brand" href="index.html" aria-label="Lumicentia, ke Home"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a>
+    <button class="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="primary-menu">☰</button>
+    <div class="nav-menu" id="primary-menu">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li><li><a href="latar-belakang.html">Latar Belakang</a></li><li><a href="panitia.html" aria-current="page">Panitia</a></li><li><a href="ticket.html">Ticket</a></li><li><a href="kontak.html">Kontak</a></li>
+      </ul>
+      <div class="nav-actions" id="nav-auth-container"><a class="button button-small nav-cta" href="login.html">Masuk / Daftar</a></div>
+    </div>
+  </nav>
+  <main class="page-main page-wrap">
+    <header class="committee-intro reveal">
+      <div>
+        <span class="eyebrow">Dari banyak tangan, lahir satu cahaya</span>
+        <h1 class="page-title gradient-text">Kenalan dengan para penggeraknya.</h1>
+        <p class="lede">Pilih satu dunia kecil untuk bertemu head dan anggota di baliknya.</p>
+      </div>
+      <img src="Internal%20Assets/mascots/Untitled193_20260928131101.png" alt="" aria-hidden="true">
+    </header>
+    <section aria-label="Kepala divisi panitia">
+      <div class="committee-grid" id="committee-grid" aria-live="polite"></div>
+    </section>
+    <dialog class="division-dialog" id="division-dialog" aria-labelledby="division-dialog-title">
+      <header class="division-dialog-header">
+        <div>
+          <span class="division-number" id="division-dialog-kicker"></span>
+          <h2 id="division-dialog-title"></h2>
+          <p id="division-dialog-focus"></p>
+        </div>
+        <button class="dialog-close" id="close-division-dialog" type="button" aria-label="Tutup susunan divisi">×</button>
+      </header>
+      <div class="person-grid person-grid-head" id="division-head-card"></div>
+      <h3 class="roster-members-title" id="division-members-title"></h3>
+      <div class="roster-members" id="division-members"></div>
+    </dialog>
+    <p class="note committee-note reveal">Susunan nama mengikuti grand design Lumicentia. Ilustrasi maskot dipakai sebagai avatar sementara karena foto pribadi panitia belum tersedia.</p>
+  </main>
+  <footer class="footer"><div class="page-wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="index.html"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a><p>Perayaan cahaya dari banyak tangan dan cerita.</p></div><div><h3>Jelajahi</h3><ul><li><a href="index.html">Home</a></li><li><a href="latar-belakang.html">Latar Belakang</a></li><li><a href="ticket.html">Ticket</a></li></ul></div><div><h3>Kontak</h3><ul><li><a href="kontak.html">Hubungi panitia</a></li><li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer">Instagram</a></li></ul></div></div><div class="footer-bottom"><span>© <span data-current-year>2026</span> Lumicentia · Event Kokurikuler Kelas 12</span><span>Different sparks. One glow.</span></div></div></footer>
+  <script type="module" src="js/global.js"></script>
+  <script type="module" src="js/panitia.js"></script>
+</body>
+</html>

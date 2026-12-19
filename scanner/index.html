@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07101f">
+  <title>Scanner Panitia — Lumicentia</title>
+  <link rel="stylesheet" href="../css/lumicentia.css">
+</head>
+<body>
+  <main class="auth-shell">
+    <section class="form-card glass-card">
+      <header class="form-heading">
+        <img class="form-mascot" src="../Internal%20Assets/mascots/Untitled193_20260928131101.png" alt="" aria-hidden="true">
+        <span class="eyebrow">Area panitia · Uji coba</span>
+        <h1 class="gradient-text">Scanner tiket</h1>
+        <p>Arahkan kamera ke kode QR tiket untuk memeriksa dan menandainya telah digunakan.</p>
+      </header>
+      <div id="reader" class="glass-card" aria-label="Kamera pemindai QR"></div>
+      <div id="scan-status" class="status-message" role="status" aria-live="polite"></div>
+      <p class="form-hint">Gunakan perangkat dengan kamera dan izinkan akses saat diminta. Scanner demo ini memerlukan konfigurasi Firebase.</p>
+      <a class="back-home" href="../login.html?next=scanner%2Findex.html">Login akun panitia →</a>
+      <a class="back-home" href="../index.html">← Kembali ke Lumicentia</a>
+    </section>
+  </main>
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script type="module" src="../js/global.js"></script>
+  <script type="module" src="scanner.js"></script>
+</body>
+</html>

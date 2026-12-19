@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07101f">
+  <title>Profil Pengunjung — Lumicentia</title>
+  <link rel="stylesheet" href="css/lumicentia.css">
+</head>
+<body>
+  <nav class="site-nav" aria-label="Navigasi utama">
+    <a class="brand" href="index.html" aria-label="Lumicentia, ke Home"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a>
+    <button class="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="primary-menu">☰</button>
+    <div class="nav-menu" id="primary-menu">
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li><li><a href="latar-belakang.html">Latar Belakang</a></li><li><a href="panitia.html">Panitia</a></li><li><a href="ticket.html">Ticket</a></li><li><a href="kontak.html">Kontak</a></li>
+      </ul>
+      <div class="nav-actions" id="nav-auth-container"><a class="button button-small nav-cta" href="login.html">Masuk / Daftar</a></div>
+    </div>
+  </nav>
+  <main class="page-main page-wrap">
+    <section class="profile-hero glass-card reveal">
+      <div class="profile-identity">
+        <div class="profile-avatar" id="profile-avatar">✳</div>
+        <div><span class="eyebrow">Ruang pengunjung</span><h1 id="profile-name">Memuat profil...</h1><p id="profile-email">Memeriksa status akun…</p></div>
+      </div>
+      <div class="profile-actions"><a class="button button-small" href="ticket.html">Lihat tiket</a><button class="button button-small button-quiet" id="btn-logout" type="button">Keluar</button></div>
+    </section>
+    <section class="section">
+      <div class="profile-ticket-heading reveal"><img src="Internal%20Assets/mascots/Untitled193_20260928131101.png" alt="" aria-hidden="true" loading="lazy"><div class="section-heading"><span class="eyebrow">Tersimpan untukmu</span><h2>Tiket saya</h2><p>QR tiket yang tertaut pada akun ini akan tampil di sini.</p></div></div>
+      <div class="ticket-list" id="tickets-list"><div class="empty-state glass-card">Memuat daftar tiket…</div></div>
+    </section>
+  </main>
+  <footer class="footer"><div class="page-wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="index.html"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a><p>A little light, a lasting glow.</p></div><div><h3>Jelajahi</h3><ul><li><a href="index.html">Home</a></li><li><a href="latar-belakang.html">Latar Belakang</a></li><li><a href="panitia.html">Panitia</a></li></ul></div><div><h3>Butuh bantuan?</h3><ul><li><a href="ticket.html">Informasi tiket</a></li><li><a href="kontak.html">Kontak panitia</a></li></ul></div></div><div class="footer-bottom"><span>© <span data-current-year>2026</span> Lumicentia · Event Kokurikuler Kelas 12</span><span>Your light, your story.</span></div></div></footer>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script type="module" src="js/global.js"></script>
+  <script type="module" src="js/profile.js"></script>
+</body>
+</html>
