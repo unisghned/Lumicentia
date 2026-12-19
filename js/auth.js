@@ -1,8 +1,9 @@
-import { auth, db } from "./firebase-config.js";
+import { auth } from "./firebase-config.js";
 import {
   createUserWithEmailAndPassword,
   GoogleAuthProvider,
   getRedirectResult,
+  reload,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -11,11 +12,11 @@ import {
   signOut,
   updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const registerForm = document.getElementById("register-form");
 const loginForm = document.getElementById("login-form");
 const statusElement = document.getElementById("auth-status");
+const continueLoginLink = document.getElementById("auth-continue-login");
 const passwordResetButton = document.getElementById("forgot-password");
 const resendVerificationButton = document.getElementById("resend-verification");
 const googleButtons = [...document.querySelectorAll("[data-google-auth]")];
@@ -29,10 +30,11 @@ if (isLoopbackAlias) {
   window.location.replace(localhostUrl.href);
 }
 
-function showStatus(message, isError = false) {
+function showStatus(message, isError = false, isSuccess = false) {
   if (!statusElement) return;
   statusElement.textContent = message;
   statusElement.classList.toggle("error", isError);
+  statusElement.classList.toggle("success", isSuccess);
 }
 
 function explainAuthError(error) {
@@ -63,54 +65,38 @@ function isGmailAddress(email) {
   return /^[^\s@]+@gmail\.com$/i.test(email || "");
 }
 
+const loginEmailInput = document.getElementById("login-email");
+const loginQuery = new URLSearchParams(window.location.search);
+const emailFromLink = loginQuery.get("email") || "";
+if (loginEmailInput && isGmailAddress(emailFromLink)) {
+  loginEmailInput.value = emailFromLink;
+}
+if (loginEmailInput && loginQuery.get("verified") === "1") {
+  showStatus("Jika kamu sudah mengeklik tautan verifikasi, masuk dengan password akunmu. Jika masih belum terverifikasi, gunakan tombol kirim ulang.", false);
+}
+
 function getNextPage() {
   const nextPage = new URLSearchParams(window.location.search).get("next");
   return nextPage === "scanner/index.html" ? nextPage : "ticket.html";
 }
 
-async function saveUserProfile(user, preferredName = "") {
-  const email = user.email || "";
-  const nama = (preferredName || user.displayName || email.split("@")[0]).trim();
-  if (!user.displayName && nama) {
-    await updateProfile(user, { displayName: nama });
-  }
-
-  const userDocument = doc(db, "users", user.uid);
-  const existingProfile = await getDoc(userDocument);
-  if (!existingProfile.exists()) {
-    await setDoc(userDocument, {
-      nama,
-      email,
-      createdAt: new Date().toISOString()
-    });
-  }
-}
-
 async function finishAuthentication(user) {
+  showStatus("Memeriksa status verifikasi email…");
+  await reload(user);
+
   if (!isGmailAddress(user.email)) {
-    await signOut(auth);
     showStatus("Gunakan akun Gmail (@gmail.com) untuk melanjutkan.", true);
+    await signOut(auth);
     return;
   }
   if (!user.emailVerified) {
-    await signOut(auth);
     showStatus("Email belum diverifikasi. Buka tautan verifikasi di inbox atau folder spam.", true);
+    await signOut(auth);
     return;
   }
 
-  let profileError = null;
-  try {
-    await saveUserProfile(user);
-  } catch (error) {
-    profileError = error;
-    console.error("Profil Firebase belum dapat disinkronkan.", error);
-  }
-  if (profileError) {
-    showStatus("Login berhasil, tetapi profil belum tersimpan ke Firestore. Tiket tetap dapat dibuka.", true);
-  } else {
-    showStatus("Login berhasil. Membuka akunmu…");
-  }
-  window.setTimeout(() => { window.location.assign(getNextPage()); }, profileError ? 1200 : 350);
+  showStatus("Login berhasil. Membuka akunmu…", false, true);
+  window.setTimeout(() => { window.location.assign(getNextPage()); }, 350);
 }
 
 registerForm?.addEventListener("submit", async (event) => {
@@ -133,6 +119,9 @@ registerForm?.addEventListener("submit", async (event) => {
 
   submitButton.disabled = true;
   showStatus("Membuat akun dan mengirim tautan verifikasi…");
+  const registrationWaitTimer = window.setTimeout(() => {
+    showStatus("Permintaan masih diproses Firebase. Tunggu sebentar dan pastikan koneksi internet stabil.");
+  }, 10000);
   let accountCreated = false;
   let verificationSent = false;
   try {
@@ -141,30 +130,24 @@ registerForm?.addEventListener("submit", async (event) => {
     await sendEmailVerification(credential.user);
     verificationSent = true;
 
-    let profileSaved = true;
+    let nameSaved = true;
     try {
       await updateProfile(credential.user, { displayName: nama });
     } catch (profileError) {
-      profileSaved = false;
+      nameSaved = false;
       console.error("Nama akun dibuat, tetapi belum tersimpan ke Firebase Authentication.", profileError);
-    }
-    try {
-      await setDoc(doc(db, "users", credential.user.uid), {
-        nama,
-        email,
-        createdAt: new Date().toISOString()
-      });
-    } catch (profileError) {
-      profileSaved = false;
-      console.error("Akun dibuat, tetapi profil belum tersimpan ke Firestore.", profileError);
     }
 
     await signOut(auth);
-    showStatus(profileSaved
-      ? "Akun dibuat. Buka email verifikasi, lalu login setelah email dikonfirmasi."
-      : "Akun dan email verifikasi berhasil dibuat, tetapi profil belum tersimpan ke Firestore. Kamu tetap dapat login setelah verifikasi.",
-    !profileSaved);
-    window.setTimeout(() => { window.location.href = "login.html"; }, 1800);
+    const verificationMessage = nameSaved
+      ? `Email verifikasi sudah dikirim ke ${email}. Buka Inbox/Spam, klik tautannya, lalu kembali dan pilih “Saya sudah verifikasi, lanjut login”.`
+      : `Email verifikasi sudah dikirim ke ${email}. Nama profil belum tersimpan, tetapi akun tetap dapat dipakai setelah verifikasi.`;
+    showStatus(verificationMessage, false, true);
+    registerForm.classList.add("is-complete");
+    if (continueLoginLink) {
+      continueLoginLink.href = `login.html?email=${encodeURIComponent(email)}&verified=1`;
+      continueLoginLink.classList.remove("hidden");
+    }
   } catch (error) {
     if (auth.currentUser) {
       try {
@@ -181,6 +164,7 @@ registerForm?.addEventListener("submit", async (event) => {
       : explainAuthError(error),
     true);
   } finally {
+    window.clearTimeout(registrationWaitTimer);
     submitButton.disabled = false;
   }
 });
@@ -198,18 +182,17 @@ loginForm?.addEventListener("submit", async (event) => {
   }
   submitButton.disabled = true;
   showStatus("Memeriksa akun…");
+  const loginWaitTimer = window.setTimeout(() => {
+    showStatus("Firebase belum merespons. Periksa koneksi internet dan pengaturan Email/Password serta Authorized domains di Firebase Console.");
+  }, 10000);
 
   try {
     const credential = await signInWithEmailAndPassword(auth, email, password);
-    if (!credential.user.emailVerified) {
-      await signOut(auth);
-      showStatus("Email belum diverifikasi. Buka tautan di inbox atau folder spam, atau kirim ulang dari halaman ini.", true);
-      return;
-    }
     await finishAuthentication(credential.user);
   } catch (error) {
     showStatus(explainAuthError(error), true);
   } finally {
+    window.clearTimeout(loginWaitTimer);
     submitButton.disabled = false;
   }
 });
@@ -218,6 +201,9 @@ googleButtons.forEach((button) => {
   button.addEventListener("click", async () => {
     googleButtons.forEach((googleButton) => { googleButton.disabled = true; });
     showStatus("Menghubungkan akun Google…");
+    const waitingMessage = window.setTimeout(() => {
+      showStatus("Login Google masih menunggu. Selesaikan di jendela Google yang terbuka; jika tidak muncul, izinkan popup untuk situs ini.", false);
+    }, 8000);
     try {
       const credential = await signInWithPopup(auth, googleProvider);
       await finishAuthentication(credential.user);
@@ -234,6 +220,7 @@ googleButtons.forEach((button) => {
         showStatus(explainAuthError(error), true);
       }
     } finally {
+      window.clearTimeout(waitingMessage);
       googleButtons.forEach((googleButton) => { googleButton.disabled = false; });
     }
   });
@@ -277,11 +264,12 @@ resendVerificationButton?.addEventListener("click", async () => {
   resendVerificationButton.disabled = true;
   try {
     const credential = await signInWithEmailAndPassword(auth, email, password);
+    await reload(credential.user);
     if (credential.user.emailVerified) {
-      showStatus("Email akun ini sudah diverifikasi. Silakan tekan Masuk.");
+      showStatus("Email akun ini sudah diverifikasi. Silakan tekan Masuk.", false, true);
     } else {
       await sendEmailVerification(credential.user);
-      showStatus("Tautan verifikasi baru telah dikirim. Periksa inbox atau folder spam.");
+      showStatus(`Tautan verifikasi baru sudah dikirim ke ${email}. Periksa Inbox atau folder Spam.`, false, true);
     }
   } catch (error) {
     showStatus(explainAuthError(error), true);

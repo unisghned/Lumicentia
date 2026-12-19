@@ -488,6 +488,10 @@ h1, h2, h3 { font-family: var(--display); }
 .empty-state p { color: var(--muted); font-size: 13px; }
 .status-message { min-height: 1.5em; margin: 10px 0 0; color: var(--aqua); font-size: 11px; }
 .status-message.error { color: #ff9fca; }
+.status-message.success { color: var(--lime); }
+.form-card .status-message:not(:empty) { padding: 11px 13px; border: 1px solid rgba(131, 231, 255, .24); border-radius: 12px; background: rgba(131, 231, 255, .06); line-height: 1.55; }
+.form-card .status-message.success { border-color: rgba(208, 255, 164, .36); background: rgba(208, 255, 164, .08); }
+.form-card .status-message.error { border-color: rgba(255, 159, 202, .32); background: rgba(255, 159, 202, .07); }
 
 .contact-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: 17px; }
 .contact-item { padding: 17px 0; border-bottom: 1px solid rgba(255, 255, 255, .075); }
@@ -495,6 +499,8 @@ h1, h2, h3 { font-family: var(--display); }
 .contact-item span { display: block; color: var(--muted); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
 .contact-item strong, .contact-item a { display: inline-block; margin-top: 4px; color: var(--white); font-size: 13px; }
 .form-grid { display: grid; gap: 14px; }
+#register-form.is-complete .field, #register-form.is-complete button[type="submit"] { display: none; }
+.auth-continue-login { width: 100%; justify-content: center; margin-top: 5px; }
 .field label { display: block; margin-bottom: 6px; color: #dce8f8; font-size: 11px; font-weight: 600; }
 .field input, .field textarea {
   width: 100%;
