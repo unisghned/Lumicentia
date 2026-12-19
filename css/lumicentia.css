@@ -601,7 +601,9 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .mascot-feature figcaption strong { max-width: 460px; font: 700 clamp(19px, 3vw, 27px)/1.22 var(--display); }
 .contact-grid .content-card:first-child { position: relative; }
 .contact-mascot { float: right; width: 116px; height: 120px; margin: -5px -5px 4px 12px; object-fit: contain; opacity: .82; }
-.owned-ticket { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px; }
+.owned-ticket { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 16px; padding: 20px; }
+.owned-ticket > div:first-child { min-width: 0; }
+.owned-ticket > button, .owned-ticket > .status-message { grid-column: 1 / -1; justify-self: start; }
 .owned-ticket h3 { margin: 10px 0 4px; color: var(--aqua); font-size: 15px; letter-spacing: .05em; }
 .owned-ticket p { margin: 0; color: var(--muted); font-size: 10px; }
 .owned-ticket .qr-box { min-width: 95px; min-height: 95px; margin: 0; padding: 7px; }

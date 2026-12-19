@@ -1,6 +1,6 @@
-import { auth, db } from "./firebase-config.js";
+import { auth } from "./firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { requestTicketApi } from "./ticket-api.js";
 
 const previewBox = document.getElementById("ticket-preview");
 const buyBox = document.getElementById("ticket-buy-section");
@@ -10,82 +10,234 @@ const buyerEmail = document.getElementById("buyer-email");
 const btnPay = document.getElementById("btn-pay-ticket");
 const ticketStatus = document.getElementById("ticket-status");
 const emailStatus = document.getElementById("ticket-email-status");
+const resendButton = document.getElementById("btn-resend-ticket");
 let currentUser = null;
+let currentTicket = null;
 
-function createTicketCode() {
-  const suffix = window.crypto?.getRandomValues
-    ? Array.from(window.crypto.getRandomValues(new Uint8Array(5)), (value) => value.toString(16).padStart(2, "0")).join("").toUpperCase()
-    : Math.random().toString(36).slice(2, 12).toUpperCase();
-  return `LMC-${suffix}`;
+function showStatus(message, isError = false) {
+  ticketStatus.textContent = message;
+  ticketStatus.classList.toggle("error", isError);
 }
 
-onAuthStateChanged(auth, (user) => {
-  currentUser = user?.emailVerified && /^[^\s@]+@gmail\.com$/i.test(user.email || "") ? user : null;
-  if (currentUser) {
-    previewBox?.classList.add("hidden");
-    buyBox?.classList.remove("hidden");
-    if (buyerInfo) buyerInfo.textContent = currentUser.displayName || currentUser.email || "pengunjung";
-    if (buyerEmail) buyerEmail.textContent = currentUser.email || "";
+function formatPrice(amount) {
+  return new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0
+  }).format(amount);
+}
+
+function showPrice(configuration) {
+  const previewPrice = document.getElementById("ticket-preview-price");
+  const previewNote = document.getElementById("ticket-preview-price-note");
+  const currentPrice = document.getElementById("ticket-current-price");
+  const priceNote = document.getElementById("ticket-price-note");
+
+  if (!configuration.checkoutEnabled || !Number.isSafeInteger(configuration.price)) {
+    if (previewPrice) previewPrice.textContent = "Belum diumumkan";
+    if (previewNote) previewNote.textContent = "Harga resmi akan dibagikan oleh panitia.";
+    if (currentPrice) currentPrice.textContent = "Belum diumumkan";
+    if (priceNote) priceNote.textContent = "Pembayaran belum dibuka oleh panitia.";
+    btnPay.disabled = true;
+    btnPay.textContent = "Pembayaran segera dibuka";
+    return;
+  }
+
+  const formatted = formatPrice(configuration.price);
+  if (previewPrice) previewPrice.textContent = formatted;
+  if (previewNote) previewNote.textContent = "Harga resmi tiket The Light Pass.";
+  if (currentPrice) currentPrice.textContent = formatted;
+  if (priceNote) priceNote.textContent = "Harga final dari konfigurasi pembayaran resmi.";
+  btnPay.disabled = false;
+  btnPay.innerHTML = 'Lanjut ke pembayaran <span aria-hidden="true">→</span>';
+}
+
+function renderTicket(ticket) {
+  currentTicket = ticket;
+  if (!resultBox || !ticket.ticketId || !["PAID", "USED"].includes(ticket.status)) return;
+
+  const qrContainer = document.getElementById("qrcode");
+  const ticketCode = document.getElementById("ticket-code-text");
+  const title = document.getElementById("ticket-result-title");
+  const description = document.getElementById("ticket-result-description");
+  qrContainer.replaceChildren();
+  ticketCode.textContent = `Kode tiket: ${ticket.ticketId}`;
+  title.textContent = ticket.status === "USED" ? "Tiket sudah digunakan" : "Pembayaran terkonfirmasi";
+  description.textContent = ticket.status === "USED"
+    ? "Tiket ini telah digunakan saat check-in."
+    : "QR ini berlaku untuk satu kali check-in. Simpan juga salinannya di profil dan Gmail.";
+
+  if (typeof QRCode === "undefined") {
+    emailStatus.textContent = "Pustaka QR belum tersedia. Buka kembali halaman dengan koneksi internet.";
+    emailStatus.classList.add("error");
   } else {
+    new QRCode(qrContainer, { text: ticket.ticketId, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
+    if (ticket.emailStatus === "SENT") {
+      emailStatus.textContent = `Tiket juga dikirim ke ${currentUser.email}.`;
+      emailStatus.classList.remove("error");
+    } else if (ticket.emailStatus === "FAILED") {
+      emailStatus.textContent = "QR tersedia di halaman ini, tetapi email belum terkirim. Coba kirim ulang.";
+      emailStatus.classList.add("error");
+    } else {
+      emailStatus.textContent = "Pembayaran tercatat. Pengiriman tiket ke Gmail sedang diproses.";
+      emailStatus.classList.remove("error");
+    }
+  }
+  resendButton.classList.toggle("hidden", !["FAILED", "SENDING"].includes(ticket.emailStatus));
+  resultBox.classList.remove("hidden");
+}
+
+async function loadSnap(clientKey, production) {
+  if (window.snap) return;
+  const source = production
+    ? "https://app.midtrans.com/snap/snap.js"
+    : "https://app.sandbox.midtrans.com/snap/snap.js";
+  await new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = source;
+    script.dataset.clientKey = clientKey;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Halaman pembayaran Midtrans gagal dimuat."));
+    document.head.append(script);
+  });
+  if (!window.snap) throw new Error("Komponen pembayaran Midtrans tidak tersedia.");
+}
+
+async function waitForPaidOrder(orderId) {
+  try {
+    const refreshed = await requestTicketApi(currentUser, "refreshOrderStatus", { orderId });
+    if (refreshed.status === "PAID" || refreshed.status === "USED") {
+      renderTicket(refreshed);
+      showStatus("Pembayaran berhasil dikonfirmasi. QR tiket sudah aktif.");
+      return true;
+    }
+    if (["CANCEL", "DENY", "EXPIRE", "PAYMENT_ERROR", "REFUNDED"].includes(refreshed.status)) {
+      showStatus("Pembayaran tidak selesai. Kamu dapat mencoba checkout kembali.", true);
+      return false;
+    }
+  } catch (error) {
+    showStatus(`Belum dapat menyegarkan pembayaran: ${error.message}`);
+  }
+
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const ticket = await requestTicketApi(currentUser, "getOrderStatus", { orderId });
+    if (ticket.status === "PAID" || ticket.status === "USED") {
+      renderTicket(ticket);
+      showStatus("Pembayaran berhasil dikonfirmasi. QR tiket sudah aktif.");
+      return true;
+    }
+    if (["CANCEL", "DENY", "EXPIRE", "PAYMENT_ERROR", "REFUNDED"].includes(ticket.status)) {
+      showStatus("Pembayaran tidak selesai. Kamu dapat mencoba checkout kembali.", true);
+      return false;
+    }
+    await new Promise((resolve) => window.setTimeout(resolve, 5000));
+  }
+  showStatus("Pembayaran sedang diverifikasi. Tiket akan muncul di Profil setelah status lunas diterima.");
+  return false;
+}
+
+async function refreshTickets(orderId = "") {
+  const tickets = await requestTicketApi(currentUser, "getMyTickets");
+  const ticket = orderId
+    ? tickets.find((item) => item.orderId === orderId)
+    : tickets.find((item) => item.ticketId);
+  if (ticket) renderTicket(ticket);
+  return tickets;
+}
+
+onAuthStateChanged(auth, async (user) => {
+  currentUser = user?.emailVerified && /^[^\s@]+@gmail\.com$/i.test(user.email || "") ? user : null;
+  if (!currentUser) {
     previewBox?.classList.remove("hidden");
     buyBox?.classList.add("hidden");
     resultBox?.classList.add("hidden");
+    return;
+  }
+
+  previewBox?.classList.add("hidden");
+  buyBox?.classList.remove("hidden");
+  buyerInfo.textContent = currentUser.displayName || currentUser.email || "pengunjung";
+  buyerEmail.textContent = currentUser.email || "";
+  btnPay.disabled = true;
+  btnPay.textContent = "Memeriksa pembayaran…";
+
+  try {
+    const [configuration, tickets] = await Promise.all([
+      requestTicketApi(currentUser, "getTicketConfig"),
+      refreshTickets()
+    ]);
+    showPrice(configuration);
+
+    const params = new URLSearchParams(window.location.search);
+    const returnedOrderId = params.get("order_id") ||
+      tickets.find((ticket) => ticket.status === "PENDING")?.orderId;
+    if (params.get("payment") === "finish" && returnedOrderId) {
+      showStatus("Memeriksa status pembayaran…");
+      await waitForPaidOrder(returnedOrderId);
+    }
+  } catch (error) {
+    showStatus(error.message, true);
+    btnPay.disabled = true;
+    btnPay.textContent = "Layanan tiket belum tersedia";
   }
 });
 
 btnPay?.addEventListener("click", async () => {
-  if (!currentUser || !ticketStatus || !resultBox || !buyBox) return;
-
+  if (!currentUser) return;
   btnPay.disabled = true;
-  ticketStatus.classList.remove("error");
-  ticketStatus.textContent = "Menerbitkan tiket demo…";
-  const ticketId = createTicketCode();
+  showStatus("Menyiapkan checkout aman…");
 
   try {
-    await setDoc(doc(db, "tickets", ticketId), {
-      ticketId,
-      uid: currentUser.uid,
-      nama: currentUser.displayName || "Pengunjung",
-      email: currentUser.email,
-      used: false,
-      demo: true,
-      purchasedAt: new Date().toISOString()
-    });
-
-    buyBox.classList.add("hidden");
-    resultBox.classList.remove("hidden");
-    const qrContainer = document.getElementById("qrcode");
-    const ticketCode = document.getElementById("ticket-code-text");
-    qrContainer.replaceChildren();
-    ticketCode.textContent = `Kode tiket: ${ticketId}`;
-    if (typeof QRCode === "undefined") {
-      emailStatus.textContent = "Tiket tersimpan, tetapi pustaka QR tidak tersedia. Muat ulang halaman atau periksa koneksi.";
-      emailStatus.classList.add("error");
-      return;
-    }
-    new QRCode(qrContainer, { text: ticketId, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.M });
-
-    emailStatus.textContent = "Mengirim konfirmasi ke Gmail…";
+    const checkout = await requestTicketApi(currentUser, "createCheckout");
+    showStatus("Checkout siap. Mengalihkan ke pembayaran Midtrans…");
     try {
-      const idToken = await currentUser.getIdToken();
-      const response = await fetch("api/send-ticket.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${idToken}` },
-        body: JSON.stringify({ email: currentUser.email, nama: currentUser.displayName || "Pengunjung", ticketId })
+      await loadSnap(checkout.clientKey, checkout.production);
+      window.snap.pay(checkout.snapToken, {
+        onSuccess: async (result) => {
+          showStatus("Pembayaran diterima. Menunggu konfirmasi tiket…");
+          await waitForPaidOrder(result.order_id || checkout.orderId);
+          btnPay.disabled = false;
+        },
+        onPending: async (result) => {
+          showStatus("Pembayaran masih menunggu. Tiket aktif setelah pembayaran dikonfirmasi.");
+          if (result.order_id) await waitForPaidOrder(result.order_id);
+          btnPay.disabled = false;
+        },
+        onError: (result) => {
+          showStatus(result?.status_message || "Pembayaran gagal. Coba lagi.", true);
+          btnPay.disabled = false;
+        },
+        onClose: () => {
+          showStatus("Checkout ditutup. Jika pembayaran sudah dilakukan, status akan diperbarui otomatis.");
+          btnPay.disabled = false;
+        }
       });
-      const result = await response.json();
-      if (!response.ok || result.status !== "success") {
-        throw new Error(result.message || "Layanan email belum siap.");
-      }
-      emailStatus.textContent = `Konfirmasi demo telah dikirim ke ${currentUser.email}.`;
-      emailStatus.classList.remove("error");
     } catch (error) {
-      emailStatus.textContent = `Tiket tersimpan, tetapi email belum terkirim: ${error.message}`;
-      emailStatus.classList.add("error");
+      if (checkout.redirectUrl) {
+        window.location.assign(checkout.redirectUrl);
+        return;
+      }
+      throw error;
     }
   } catch (error) {
-    ticketStatus.textContent = `Tiket tidak dapat dibuat: ${error.message}`;
-    ticketStatus.classList.add("error");
+    showStatus(error.message, true);
     btnPay.disabled = false;
+  }
+});
+
+resendButton?.addEventListener("click", async () => {
+  if (!currentUser || !currentTicket) return;
+  resendButton.disabled = true;
+  try {
+    await requestTicketApi(currentUser, "resendTicketEmail", { orderId: currentTicket.orderId });
+    emailStatus.textContent = `Tiket telah dikirim ulang ke ${currentUser.email}.`;
+    emailStatus.classList.remove("error");
+    resendButton.classList.add("hidden");
+    currentTicket.emailStatus = "SENT";
+  } catch (error) {
+    emailStatus.textContent = error.message;
+    emailStatus.classList.add("error");
+  } finally {
+    resendButton.disabled = false;
   }
 });

@@ -34,8 +34,8 @@
         <p>Akses ke booth expo, games, gallery walk, photobooth, dan rangkaian Main Stage.</p>
         <div class="ticket-price-preview">
           <span>Harga preview</span>
-          <strong>Belum diumumkan</strong>
-          <small>Harga resmi akan dibagikan oleh panitia.</small>
+          <strong id="ticket-preview-price">Belum diumumkan</strong>
+          <small id="ticket-preview-price-note">Harga resmi akan dibagikan oleh panitia.</small>
         </div>
         <div class="ticket-separator"></div>
         <div class="ticket-meta">
@@ -58,7 +58,7 @@
             <div>
               <span class="eyebrow">Ruang pemesanan · Lumicentia</span>
               <h3 id="ticket-order-title">Satu langkah menuju lautan cahaya.</h3>
-              <p>Pilih pass-mu dan simpan QR ke akun. Detail harga resmi akan diumumkan panitia.</p>
+              <p>Bayar melalui Midtrans. QR diterbitkan setelah pembayaran berhasil dikonfirmasi.</p>
             </div>
             <span class="ticket-verified-pill"><span aria-hidden="true">✦</span> Gmail terverifikasi</span>
           </div>
@@ -75,8 +75,8 @@
               <p>Satu akses untuk menyusuri pengalaman Lumicentia—dari ruang eksplorasi sampai panggung utama.</p>
               <div class="ticket-pass-price">
                 <span>Harga resmi</span>
-                <strong>Belum diumumkan</strong>
-                <small>Pembayaran resmi belum dibuka.</small>
+                <strong id="ticket-current-price">Memeriksa harga…</strong>
+                <small id="ticket-price-note">Harga dikonfirmasi oleh layanan tiket.</small>
               </div>
               <ul class="ticket-perks">
                 <li><span aria-hidden="true">✦</span> Akses ke rangkaian acara Lumicentia</li>
@@ -92,24 +92,25 @@
               <span><small>Tiket ditautkan ke</small><strong id="buyer-info">pengunjung</strong><small id="buyer-email"></small></span>
             </div>
             <div class="ticket-demo-action">
-              <button class="button" id="btn-pay-ticket" type="button">Buat QR tiket demo <span aria-hidden="true">→</span></button>
-              <p>Uji coba saja — bukan pembayaran atau bukti transaksi.</p>
+              <button class="button" id="btn-pay-ticket" type="button" disabled>Memeriksa pembayaran…</button>
+              <p>Pembayaran diproses melalui Midtrans. Jangan tutup jendela checkout sebelum selesai.</p>
             </div>
           </div>
           <p class="status-message" id="ticket-status" role="status" aria-live="polite"></p>
         </section>
         <section class="ticket-result glass-card hidden" id="ticket-result" aria-live="polite">
-          <h3>Tiket demo berhasil dibuat</h3>
-          <p>QR ini dapat dipindai untuk uji coba. Panitia perlu mengaktifkan backend dan aturan akses sebelum digunakan pada acara resmi.</p>
+          <h3 id="ticket-result-title">Tiket terkonfirmasi</h3>
+          <p id="ticket-result-description">QR ini berlaku untuk satu kali check-in. Simpan juga salinannya di profil dan Gmail.</p>
           <div id="qrcode" class="qr-box" aria-label="Kode QR tiket"></div>
           <p id="ticket-code-text" class="ticket-code"></p>
           <p id="ticket-email-status" class="status-message"></p>
+          <button class="button button-small button-quiet hidden" id="btn-resend-ticket" type="button">Kirim ulang tiket ke Gmail</button>
           <a class="text-link" href="profile.html">Lihat tiket di profil →</a>
         </section>
       </div>
     </section>
   </main>
-  <footer class="footer"><div class="page-wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="index.html"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a><p>Simpan tiketmu sebagai kenangan dari perjalanan cahaya.</p></div><div><h3>Jelajahi</h3><ul><li><a href="index.html">Home</a></li><li><a href="latar-belakang.html">Latar Belakang</a></li><li><a href="panitia.html">Panitia</a></li></ul></div><div><h3>Perlu bantuan?</h3><ul><li><a href="kontak.html">Hubungi panitia</a></li><li><a href="profile.html">Tiket saya</a></li></ul></div></div><div class="footer-bottom"><span>© <span data-current-year>2026</span> Lumicentia · Event Kokurikuler Kelas 12</span><span>Ticket preview · Demo</span></div></div></footer>
+  <footer class="footer"><div class="page-wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="index.html"><img class="brand-wordmark" src="Internal%20Assets/logo/5.png" alt="Lumicentia"></a><p>Simpan tiketmu sebagai kenangan dari perjalanan cahaya.</p></div><div><h3>Jelajahi</h3><ul><li><a href="index.html">Home</a></li><li><a href="latar-belakang.html">Latar Belakang</a></li><li><a href="panitia.html">Panitia</a></li></ul></div><div><h3>Perlu bantuan?</h3><ul><li><a href="kontak.html">Hubungi panitia</a></li><li><a href="profile.html">Tiket saya</a></li></ul></div></div><div class="footer-bottom"><span>© <span data-current-year>2026</span> Lumicentia · Event Kokurikuler Kelas 12</span><span>Pembayaran aman · Tiket digital</span></div></div></footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script type="module" src="js/global.js"></script>
   <script type="module" src="js/ticket.js"></script>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta charset="utf-8">
+  </head>
+  <body>
+    <script>
+      const allowedOrigins = <?!= JSON.stringify(allowedOrigins) ?>;
+      const parentWindow = window.parent;
+
+      function sendToParent(message, origin) {
+        parentWindow.postMessage(message, origin);
+      }
+
+      window.addEventListener("message", (event) => {
+        if (event.source !== parentWindow || !allowedOrigins.includes(event.origin)) return;
+        const request = event.data;
+        if (!request || request.type !== "lumicentia:request" || !request.id) return;
+
+        google.script.run
+          .withSuccessHandler((response) => {
+            sendToParent({ type: "lumicentia:response", id: request.id, response }, event.origin);
+          })
+          .withFailureHandler(() => {
+            sendToParent({
+              type: "lumicentia:response",
+              id: request.id,
+              response: { ok: false, error: "Backend spreadsheet gagal memproses permintaan." }
+            }, event.origin);
+          })
+          .handleClientRequest(request.action, request.payload);
+      });
+
+      window.addEventListener("load", () => {
+        allowedOrigins.forEach((origin) => sendToParent({ type: "lumicentia:ready" }, origin));
+      });
+    </script>
+  </body>
+</html>
