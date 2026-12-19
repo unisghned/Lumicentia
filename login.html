@@ -18,12 +18,14 @@
         <img class="form-mascot" src="Internal%20Assets/mascots/Untitled193_20260928130158.png" alt="" aria-hidden="true">
         <span class="eyebrow">Selamat datang kembali</span>
         <h1 class="gradient-text">Masuk ke Lumicentia</h1>
-        <p>Gunakan Gmail yang sudah diverifikasi untuk mengakses tiketmu.</p>
+        <p>Masuk dengan Google atau Gmail yang sudah diverifikasi.</p>
       </header>
+      <button class="button button-google" type="button" data-google-auth><span class="google-mark" aria-hidden="true">G</span>Lanjutkan dengan Google</button>
+      <div class="auth-divider"><span>atau gunakan email</span></div>
       <form class="form-grid" id="login-form">
         <div class="field"><label for="login-email">Email Gmail</label><input id="login-email" name="email" type="email" autocomplete="email" placeholder="contoh@gmail.com" required></div>
         <div class="field"><label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password akunmu" required></div>
-        <div class="form-options"><span>Akun belum diverifikasi? Cek inbox atau spam.</span><button class="text-link" id="forgot-password" type="button">Lupa password?</button></div>
+        <div class="form-options"><button class="text-link" id="forgot-password" type="button">Lupa password?</button><button class="text-link" id="resend-verification" type="button">Kirim ulang verifikasi</button></div>
         <button class="button" type="submit">Masuk <span aria-hidden="true">→</span></button>
         <p class="status-message" id="auth-status" role="status" aria-live="polite"></p>
       </form>

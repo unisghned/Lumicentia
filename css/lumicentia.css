@@ -520,6 +520,13 @@ h1, h2, h3 { font-family: var(--display); }
 .form-heading h1 { margin: 8px 0; font-size: 29px; letter-spacing: -.05em; }
 .form-heading p { margin: 0; color: var(--muted); font-size: 12px; }
 .form-options { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 11px; }
+.form-options button.text-link { border: 0; padding: 0; background: transparent; cursor: pointer; font-size: inherit; }
+.form-options button.text-link:hover { color: var(--lime); }
+.button-google { width: 100%; justify-content: center; gap: 11px; margin-top: 20px; border-color: rgba(165, 219, 255, .25); color: var(--white); background: rgba(255, 255, 255, .07); box-shadow: none; }
+.button-google:hover { border-color: rgba(131, 231, 255, .52); background: rgba(255, 255, 255, .11); box-shadow: 0 10px 28px rgba(131, 231, 255, .1); }
+.google-mark { display: grid; width: 21px; height: 21px; place-items: center; border-radius: 50%; color: #4285f4; background: #fff; font: 800 14px Arial, sans-serif; }
+.auth-divider { display: flex; align-items: center; gap: 12px; margin: 17px 0; color: #8393a8; font-size: 10px; }
+.auth-divider::before, .auth-divider::after { height: 1px; flex: 1; content: ""; background: rgba(255, 255, 255, .1); }
 .form-bottom { margin: 19px 0 0; color: var(--muted); text-align: center; font-size: 11px; }
 .back-home { display: inline-flex; margin-top: 13px; color: var(--muted); font-size: 10px; }
 .auth-shell { display: grid; min-height: 100vh; align-items: center; padding: 108px 18px 48px; }
