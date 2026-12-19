@@ -6,6 +6,7 @@ const previewBox = document.getElementById("ticket-preview");
 const buyBox = document.getElementById("ticket-buy-section");
 const resultBox = document.getElementById("ticket-result");
 const buyerInfo = document.getElementById("buyer-info");
+const buyerEmail = document.getElementById("buyer-email");
 const btnPay = document.getElementById("btn-pay-ticket");
 const ticketStatus = document.getElementById("ticket-status");
 const emailStatus = document.getElementById("ticket-email-status");
@@ -24,6 +25,7 @@ onAuthStateChanged(auth, (user) => {
     previewBox?.classList.add("hidden");
     buyBox?.classList.remove("hidden");
     if (buyerInfo) buyerInfo.textContent = currentUser.displayName || currentUser.email || "pengunjung";
+    if (buyerEmail) buyerEmail.textContent = currentUser.email || "";
   } else {
     previewBox?.classList.remove("hidden");
     buyBox?.classList.add("hidden");

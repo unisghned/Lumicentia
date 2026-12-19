@@ -53,13 +53,50 @@
           <a class="button" href="login.html">Login untuk melanjutkan <span aria-hidden="true">→</span></a>
           <p class="status-message">Belum punya akun? <a class="text-link" href="register.html">Daftar di sini</a></p>
         </section>
-        <section class="ticket-side glass-card hidden" id="ticket-buy-section">
-          <span class="eyebrow">Akun terverifikasi</span>
-          <h3>Hai, <span id="buyer-info">pengunjung</span></h3>
-          <p>Informasi harga dan pembayaran resmi belum tersedia. Tombol di bawah hanya menerbitkan tiket demo untuk pratinjau QR; ini bukan transaksi atau bukti pembayaran.</p>
-          <button class="button" id="btn-pay-ticket" type="button">Terbitkan tiket demo</button>
+        <section class="ticket-order-card glass-card hidden" id="ticket-buy-section" aria-labelledby="ticket-order-title">
+          <div class="ticket-order-heading">
+            <div>
+              <span class="eyebrow">Ruang pemesanan · Lumicentia</span>
+              <h3 id="ticket-order-title">Satu langkah menuju lautan cahaya.</h3>
+              <p>Pilih pass-mu dan simpan QR ke akun. Detail harga resmi akan diumumkan panitia.</p>
+            </div>
+            <span class="ticket-verified-pill"><span aria-hidden="true">✦</span> Gmail terverifikasi</span>
+          </div>
+
+          <article class="ticket-pass-card">
+            <div class="ticket-pass-art" aria-hidden="true">
+              <span class="ticket-pass-stamp">LMC<br>PASS</span>
+              <img src="Internal%20Assets/mascots/Untitled194_20261018213253.png" alt="" loading="lazy">
+              <span class="ticket-pass-caption">FOLLOW THE GLOW</span>
+            </div>
+            <div class="ticket-pass-details">
+              <div class="ticket-pass-kicker"><span>ADMIT ONE</span><span>NO. 001 · LUMI</span></div>
+              <h4>The Light Pass</h4>
+              <p>Satu akses untuk menyusuri pengalaman Lumicentia—dari ruang eksplorasi sampai panggung utama.</p>
+              <div class="ticket-pass-price">
+                <span>Harga resmi</span>
+                <strong>Belum diumumkan</strong>
+                <small>Pembayaran resmi belum dibuka.</small>
+              </div>
+              <ul class="ticket-perks">
+                <li><span aria-hidden="true">✦</span> Akses ke rangkaian acara Lumicentia</li>
+                <li><span aria-hidden="true">✦</span> QR tiket tersimpan di profil akun</li>
+                <li><span aria-hidden="true">✦</span> Satu tiket untuk satu kali check-in</li>
+              </ul>
+            </div>
+          </article>
+
+          <div class="ticket-order-footer">
+            <div class="ticket-account-chip">
+              <span class="ticket-account-symbol" aria-hidden="true">✧</span>
+              <span><small>Tiket ditautkan ke</small><strong id="buyer-info">pengunjung</strong><small id="buyer-email"></small></span>
+            </div>
+            <div class="ticket-demo-action">
+              <button class="button" id="btn-pay-ticket" type="button">Buat QR tiket demo <span aria-hidden="true">→</span></button>
+              <p>Uji coba saja — bukan pembayaran atau bukti transaksi.</p>
+            </div>
+          </div>
           <p class="status-message" id="ticket-status" role="status" aria-live="polite"></p>
-          <p class="form-hint">Tiket demo tersimpan ke akun Firebase yang sudah dikonfigurasi.</p>
         </section>
         <section class="ticket-result glass-card hidden" id="ticket-result" aria-live="polite">
           <h3>Tiket demo berhasil dibuat</h3>
