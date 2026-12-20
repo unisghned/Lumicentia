@@ -14,7 +14,7 @@ Website event Lumicentia. Frontend memakai HTML, CSS, JavaScript, dan GitHub Pag
 
 Backend belum bisa aktif sampai Spreadsheet, Apps Script, dan akun Midtrans dikonfigurasi oleh panitia. Jangan membuat Spreadsheet dapat diakses publik atau memberi akses edit kepada pembeli tiket; batasi akses edit hanya untuk pengelola tepercaya.
 
-1. Buat project di [Google Apps Script](https://script.google.com/). Tambahkan isi `apps-script/Code.gs`, file HTML bernama `Bridge` dari `apps-script/Bridge.html`, dan isi manifest dari `apps-script/appsscript.json`.
+1. Buat project di [Google Apps Script](https://script.google.com/). Tambahkan isi `apps-script/Code.gs`, file HTML bernama `Bridge` dari `apps-script/Bridge.html`, dan isi manifest dari `apps-script/appsscript.json`. Bridge harus memakai versi terbaru dari repository agar komunikasi iframe dengan website berfungsi.
 2. Pada **Project Settings**, aktifkan tampilan `appsscript.json`. Di **Script Properties**, isi:
    - `SPREADSHEET_ID`: ID pada tautan Spreadsheet yang kamu kirimkan. Simpan sebagai Script Property, jangan menaruhnya di JavaScript/frontend atau mengubah akses file menjadi publik.
    - `FIREBASE_WEB_API_KEY`: nilai `apiKey` dari `js/firebase-config.js`.
@@ -25,7 +25,7 @@ Backend belum bisa aktif sampai Spreadsheet, Apps Script, dan akun Midtrans diko
    - `PANITIA_EMAILS`: Gmail panitia yang boleh memindai tiket, pisahkan dengan koma.
    - `WEB_ORIGINS`: origin website yang diizinkan, dipisahkan koma. Contoh: `https://unisghned.github.io,http://localhost:8765,http://127.0.0.1:8765`.
 3. Jalankan `setupLumicentiaSheet()` sekali dari editor Apps Script dan setujui izin yang diminta. Fungsi ini menyiapkan tab `Tickets` beserta header; data lama tidak ditimpa jika header tidak sesuai.
-4. Deploy sebagai **Web app**, pilih **Execute as: Me** dan akses **Anyone** agar halaman publik dapat menghubungi bridge serta Midtrans dapat mengirim notifikasi. Spreadsheet tetap privat; seluruh operasi memverifikasi token Firebase di server.
+4. Deploy sebagai **Web app**, pilih **Execute as: Me** dan akses **Anyone** agar halaman publik dapat menghubungi bridge serta Midtrans dapat mengirim notifikasi. Jika sudah pernah deploy, pilih **Deploy > Manage deployments > Edit > New version > Deploy** setelah mengubah file. Spreadsheet tetap privat; seluruh operasi memverifikasi token Firebase di server.
 5. Salin URL deployment `/exec` dan isi `SCRIPT_URL` pada `js/ticket-api.js`. URL deployment bukan secret; jangan pernah menaruh `MIDTRANS_SERVER_KEY` di JavaScript.
 6. Di dashboard Midtrans, setel URL notifikasi pembayaran ke URL web app `/exec`. Uji checkout dan callback dengan akun Sandbox sebelum mengubah `MIDTRANS_MODE` ke `production`.
 

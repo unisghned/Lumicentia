@@ -21,8 +21,18 @@ function isAppsScriptOrigin(origin) {
   }
 }
 
+function getBridgeFrameWindow() {
+  if (!bridgeFrame) return null;
+  try {
+    return bridgeFrame.contentWindow.frames[0] || bridgeFrame.contentWindow;
+  } catch {
+    return bridgeFrame.contentWindow;
+  }
+}
+
 function handleBridgeMessage(event) {
-  if (!bridgeFrame || event.source !== bridgeFrame.contentWindow || !isAppsScriptOrigin(event.origin)) return;
+  const bridgeWindow = getBridgeFrameWindow();
+  if (!bridgeWindow || event.source !== bridgeWindow || !isAppsScriptOrigin(event.origin)) return;
   const message = event.data;
   if (!message || typeof message !== "object") return;
 
@@ -91,7 +101,14 @@ export async function requestTicketApi(user, action, payload = {}) {
       reject(new Error("Layanan tiket belum merespons. Periksa koneksi dan coba lagi."));
     }, PENDING_REQUEST_TIMEOUT_MS);
     pendingRequests.set(requestId, { resolve, reject, timeoutId });
-    bridgeFrame.contentWindow.postMessage({
+    const bridgeWindow = getBridgeFrameWindow();
+    if (!bridgeWindow) {
+      window.clearTimeout(timeoutId);
+      pendingRequests.delete(requestId);
+      reject(new Error("Frame Apps Script belum siap. Muat ulang halaman dan coba lagi."));
+      return;
+    }
+    bridgeWindow.postMessage({
       type: "lumicentia:request",
       id: requestId,
       action,

@@ -7,7 +7,7 @@
   <body>
     <script>
       const allowedOrigins = <?!= JSON.stringify(allowedOrigins) ?>;
-      const parentWindow = window.parent;
+      const parentWindow = window.top;
 
       function sendToParent(message, origin) {
         parentWindow.postMessage(message, origin);
