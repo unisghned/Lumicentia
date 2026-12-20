@@ -1,6 +1,6 @@
 import { auth } from "../js/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { requestTicketApi } from "../js/ticket-api.js";
+import { requestTicketApi } from "../js/ticket-api.js?v=bridge-fix-2";
 
 const statusBox = document.getElementById("scan-status");
 let resumeTimer;

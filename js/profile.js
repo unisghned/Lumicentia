@@ -1,6 +1,6 @@
 import { auth } from "./firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { requestTicketApi } from "./ticket-api.js";
+import { requestTicketApi } from "./ticket-api.js?v=bridge-fix-2";
 
 const nameElement = document.getElementById("profile-name");
 const emailElement = document.getElementById("profile-email");
