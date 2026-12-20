@@ -1,6 +1,6 @@
 import { auth } from "./firebase-config.js";
 
-const SCRIPT_URL = "PASTE_APPS_SCRIPT_WEB_APP_URL_HERE";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyC826t5XO5CXdk3JVRgUZVdFJkG8tWY1m0hcEjkG63yqeIcnh9Hi84fwjJ3ZP5CTk/exec";
 const PENDING_REQUEST_TIMEOUT_MS = 60000;
 const pendingRequests = new Map();
 let bridgeFrame = null;
