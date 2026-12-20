@@ -4,6 +4,7 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxyC826t5XO5CXdk3JVR
 const PENDING_REQUEST_TIMEOUT_MS = 60000;
 const pendingRequests = new Map();
 let bridgeFrame = null;
+let bridgeWindow = null;
 let bridgeReady = null;
 
 function isConfigured() {
@@ -22,25 +23,21 @@ function isAppsScriptOrigin(origin) {
 }
 
 function getBridgeFrameWindow() {
-  if (!bridgeFrame) return null;
-  try {
-    return bridgeFrame.contentWindow.frames[0] || bridgeFrame.contentWindow;
-  } catch {
-    return bridgeFrame.contentWindow;
-  }
+  return bridgeWindow;
 }
 
 function handleBridgeMessage(event) {
-  const bridgeWindow = getBridgeFrameWindow();
-  if (!bridgeWindow || event.source !== bridgeWindow || !isAppsScriptOrigin(event.origin)) return;
+  if (!bridgeFrame || !isAppsScriptOrigin(event.origin)) return;
   const message = event.data;
   if (!message || typeof message !== "object") return;
 
   if (message.type === "lumicentia:ready") {
+    bridgeWindow = event.source;
     bridgeReady?.resolve();
     return;
   }
-  if (message.type !== "lumicentia:response" || !pendingRequests.has(message.id)) return;
+  if (event.source !== bridgeWindow || message.type !== "lumicentia:response" ||
+      !pendingRequests.has(message.id)) return;
 
   const request = pendingRequests.get(message.id);
   window.clearTimeout(request.timeoutId);
@@ -74,6 +71,7 @@ function ensureBridge() {
   const timeoutId = window.setTimeout(() => {
     bridgeFrame?.remove();
     bridgeFrame = null;
+    bridgeWindow = null;
     bridgeReady = null;
     rejectReady(new Error("Spreadsheet belum merespons. Coba muat ulang halaman."));
   }, PENDING_REQUEST_TIMEOUT_MS);
